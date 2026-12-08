@@ -1,0 +1,13 @@
+[project]
+name = "za-data"
+version = "0.1.0"
+description = "Loaders for the za-data source library"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2", "pyarrow"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["za_data"]
