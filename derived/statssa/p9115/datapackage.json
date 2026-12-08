@@ -1,7 +1,7 @@
 {
   "name": "statssa-p9115",
   "title": "Stats SA P9115: Non-financial census of municipalities (tidy)",
-  "description": "Annual census of all municipalities: services provided, consumer units served, free basic services, indigent households, staffing. Years end 30 June. Converted from Stats SA Excel releases by scripts/statssa_p9115.py.",
+  "description": "Annual census of every municipality, years ending 30 June 2005-2023: consumer units served with water, electricity, sanitation and refuse; free basic services; indigent households; staffing. Converted from the Stats SA unit-data and time-series workbooks by scripts/statssa_p9115.py. Each edition revises the previous year: prefer the latest edition.",
   "homepage": "https://www.statssa.gov.za/?page_id=1854&PPN=P9115",
   "licenses": [
     {
@@ -17,17 +17,27 @@
   ],
   "resources": [
     {
-      "name": "unit_data",
-      "path": "unit_data.csv",
+      "name": "tables",
+      "path": "tables.csv",
       "format": "csv",
       "mediatype": "text/csv",
-      "description": "Municipality level, 46,117 rows. One row per municipality x table x indicator x year.",
+      "description": "One row per sheet of every unit-data workbook (451 sheets).",
       "schema": {
         "fields": [
           {
+            "name": "table_uid",
+            "type": "string",
+            "description": "release[-variant]/sheet"
+          },
+          {
             "name": "release",
             "type": "integer",
-            "description": "Data year of the P9115 release the figure comes from (year ending 30 June)"
+            "description": "Edition: data year of the P9115 release (year ending 30 June)"
+          },
+          {
+            "name": "release_variant",
+            "type": "string",
+            "description": "Empty for the main workbook; 'revised-single-year' for the extra 2016 file"
           },
           {
             "name": "source_file",
@@ -37,7 +47,7 @@
           {
             "name": "table_id",
             "type": "string",
-            "description": "Sheet name in the source workbook, e.g. 'Table 3'"
+            "description": "Sheet name; numbering changes between editions"
           },
           {
             "name": "table_title",
@@ -45,9 +55,34 @@
             "description": "Full table title"
           },
           {
-            "name": "province",
+            "name": "table_key",
             "type": "string",
-            "description": "Province name"
+            "description": "Stable key for core tables (see unit-data resources)"
+          }
+        ],
+        "primaryKey": [
+          "table_uid"
+        ]
+      }
+    },
+    {
+      "name": "unit_2006",
+      "path": "unit/p9115_unit_2006.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 56,526 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
           },
           {
             "name": "province_code",
@@ -57,17 +92,17 @@
           {
             "name": "district_area",
             "type": "string",
-            "description": "District (or metro) area as labelled by Stats SA"
+            "description": "District or metro area (2023 edition only)"
           },
           {
             "name": "municipality",
             "type": "string",
-            "description": "Municipality name as labelled by Stats SA"
+            "description": "Council name as written by Stats SA"
           },
           {
             "name": "muni_code",
             "type": "string",
-            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name"
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
           },
           {
             "name": "muni_type",
@@ -82,9 +117,14 @@
             }
           },
           {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
             "name": "indicator",
             "type": "string",
-            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Flush toilets connected to public sewerage system'"
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
           },
           {
             "name": "year",
@@ -99,21 +139,1525 @@
           {
             "name": "revised",
             "type": "boolean",
-            "description": "Figure marked * (revised) in the source"
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
           },
           {
             "name": "value",
             "type": "number",
-            "description": "Count (consumer units, households, posts or municipalities)"
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
           }
-        ],
-        "primaryKey": [
-          "release",
-          "table_id",
-          "muni_code",
-          "municipality",
-          "indicator",
-          "year"
+        ]
+      }
+    },
+    {
+      "name": "unit_2007",
+      "path": "unit/p9115_unit_2007.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 82,070 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2008",
+      "path": "unit/p9115_unit_2008.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 93,596 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2009",
+      "path": "unit/p9115_unit_2009.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 95,861 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2010",
+      "path": "unit/p9115_unit_2010.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 95,889 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2011",
+      "path": "unit/p9115_unit_2011.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 95,721 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2012",
+      "path": "unit/p9115_unit_2012.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 93,873 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2013",
+      "path": "unit/p9115_unit_2013.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 91,740 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2014",
+      "path": "unit/p9115_unit_2014.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 92,852 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2015",
+      "path": "unit/p9115_unit_2015.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 92,852 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2016_revised_single_year",
+      "path": "unit/p9115_unit_2016-revised-single-year.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 51,152 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2016",
+      "path": "unit/p9115_unit_2016.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 92,852 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2017",
+      "path": "unit/p9115_unit_2017.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 47,288 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2018",
+      "path": "unit/p9115_unit_2018.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 75,558 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2019",
+      "path": "unit/p9115_unit_2019.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 75,558 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2020",
+      "path": "unit/p9115_unit_2020.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 55,769 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2021",
+      "path": "unit/p9115_unit_2021.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 45,851 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2022",
+      "path": "unit/p9115_unit_2022.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 45,851 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unit_2023",
+      "path": "unit/p9115_unit_2023.csv.gz",
+      "format": "csv",
+      "compression": "gz",
+      "mediatype": "text/csv",
+      "description": "Municipality-level figures from one edition, 46,117 rows: one per council x sheet x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "table_uid",
+            "type": "string",
+            "description": "Key into tables.csv (release, file and sheet)"
+          },
+          {
+            "name": "table_key",
+            "type": "string",
+            "description": "Core tables across editions: services, free_basic, water_access, toilets, indigent; empty for others"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District or metro area (2023 edition only)"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Council name as written by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name; empty if unmatched"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "boundary_vintage",
+            "type": "integer",
+            "description": "Demarcation the figure refers to: 2006 (data years to 2011), 2011 (2012-2016), 2016 (2017 on)"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Full-time | Male'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * in the source (revised in this edition, or preliminary in the next)"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities); empty where the source shows '.', '~' or '-'"
+          }
         ]
       }
     },
@@ -122,13 +1666,13 @@
       "path": "provincial_time_series.csv",
       "format": "csv",
       "mediatype": "text/csv",
-      "description": "Province and national totals, 2006 onward, 8,370 rows.",
+      "description": "Province and national series from each time-series workbook (2020-2023 editions), 30,690 rows.",
       "schema": {
         "fields": [
           {
             "name": "release",
             "type": "integer",
-            "description": "Data year of the P9115 release the figure comes from (year ending 30 June)"
+            "description": "Edition the series comes from"
           },
           {
             "name": "source_file",

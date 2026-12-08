@@ -21,7 +21,7 @@ Raw files stay untouched in `sources/`; anything cleaned lives in `derived/` wit
 | National Treasury | Municipal Money: audit opinions, municipalities, delivery-capacity cubes | municipality | FY2009–2027 | `scripts/fetch_treasury_delivery.py` (API) |
 | IEC | Local government election results | voting district | 2011, 2016, 2021, 2026 | `scripts/fetch_iec.sh` (~800 MB, git-ignored) |
 | DWS | Green Drop 2025, Annexure A (via PMG) | water services authority | 2025 | `scripts/extract_green_drop.py` |
-| Stats SA | P9115 Non-financial census of municipalities | municipality (2022–23), province (2006–23) | 2006–2023 | manual download; tidy CSV via `scripts/statssa_p9115.py` |
+| Stats SA | P9115 Non-financial census of municipalities | municipality and province | 2005–2023 (19 editions) | manual download; tidy CSV via `scripts/statssa_p9115.py` |
 | Stats SA | Household services: Census 2011, CS 2016, Census 2022 | local municipality (2016 boundaries) | 2011, 2016, 2022 | manual SuperWEB export |
 
 ## Use from a project
