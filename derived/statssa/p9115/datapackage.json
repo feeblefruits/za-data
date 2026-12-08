@@ -1,0 +1,207 @@
+{
+  "name": "statssa-p9115",
+  "title": "Stats SA P9115: Non-financial census of municipalities (tidy)",
+  "description": "Annual census of all municipalities: services provided, consumer units served, free basic services, indigent households, staffing. Years end 30 June. Converted from Stats SA Excel releases by scripts/statssa_p9115.py.",
+  "homepage": "https://www.statssa.gov.za/?page_id=1854&PPN=P9115",
+  "licenses": [
+    {
+      "name": "Stats SA terms of use",
+      "path": "https://www.statssa.gov.za/?page_id=425"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Statistics South Africa",
+      "path": "https://www.statssa.gov.za"
+    }
+  ],
+  "resources": [
+    {
+      "name": "unit_data",
+      "path": "unit_data.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "description": "Municipality level, 46,117 rows. One row per municipality x table x indicator x year.",
+      "schema": {
+        "fields": [
+          {
+            "name": "release",
+            "type": "integer",
+            "description": "Data year of the P9115 release the figure comes from (year ending 30 June)"
+          },
+          {
+            "name": "source_file",
+            "type": "string",
+            "description": "Raw file in this repository"
+          },
+          {
+            "name": "table_id",
+            "type": "string",
+            "description": "Sheet name in the source workbook, e.g. 'Table 3'"
+          },
+          {
+            "name": "table_title",
+            "type": "string",
+            "description": "Full table title"
+          },
+          {
+            "name": "province",
+            "type": "string",
+            "description": "Province name"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM"
+          },
+          {
+            "name": "district_area",
+            "type": "string",
+            "description": "District (or metro) area as labelled by Stats SA"
+          },
+          {
+            "name": "municipality",
+            "type": "string",
+            "description": "Municipality name as labelled by Stats SA"
+          },
+          {
+            "name": "muni_code",
+            "type": "string",
+            "description": "Municipal Demarcation Board code (e.g. CPT, WC014, DC1), matched by name"
+          },
+          {
+            "name": "muni_type",
+            "type": "string",
+            "description": "local, district or metro",
+            "constraints": {
+              "enum": [
+                "local",
+                "district",
+                "metro"
+              ]
+            }
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "Column headings joined with ' | ', e.g. 'Water' or 'Flush toilets connected to public sewerage system'"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "year_from_release",
+            "type": "boolean",
+            "description": "The table has no year heading; year set to the release year"
+          },
+          {
+            "name": "revised",
+            "type": "boolean",
+            "description": "Figure marked * (revised) in the source"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count (consumer units, households, posts or municipalities)"
+          }
+        ],
+        "primaryKey": [
+          "release",
+          "table_id",
+          "muni_code",
+          "municipality",
+          "indicator",
+          "year"
+        ]
+      }
+    },
+    {
+      "name": "provincial_time_series",
+      "path": "provincial_time_series.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "description": "Province and national totals, 2006 onward, 8,370 rows.",
+      "schema": {
+        "fields": [
+          {
+            "name": "release",
+            "type": "integer",
+            "description": "Data year of the P9115 release the figure comes from (year ending 30 June)"
+          },
+          {
+            "name": "source_file",
+            "type": "string",
+            "description": "Raw file in this repository"
+          },
+          {
+            "name": "series_code",
+            "type": "string",
+            "description": "Stats SA series code (H03)"
+          },
+          {
+            "name": "section",
+            "type": "string",
+            "description": "Employment Section, Services, Free Basic Services, Indigent Households"
+          },
+          {
+            "name": "table_title",
+            "type": "string",
+            "description": "Table title (H04)"
+          },
+          {
+            "name": "department",
+            "type": "string",
+            "description": "Municipal department, for employment series (H05)"
+          },
+          {
+            "name": "dimension",
+            "type": "string",
+            "description": "H07"
+          },
+          {
+            "name": "indicator",
+            "type": "string",
+            "description": "H08, e.g. 'Water', 'Free Basic Electricity'"
+          },
+          {
+            "name": "province",
+            "type": "string",
+            "description": "Province or 'South Africa'"
+          },
+          {
+            "name": "province_code",
+            "type": "string",
+            "description": "WC EC NC FS KZN NW GT MP LIM, ZA for national"
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "description": "Actual figures / Consumer units / Households"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year ending 30 June"
+          },
+          {
+            "name": "preliminary",
+            "type": "boolean",
+            "description": "Figure marked * (preliminary) in the source"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Count"
+          }
+        ],
+        "primaryKey": [
+          "release",
+          "series_code",
+          "year"
+        ]
+      }
+    }
+  ]
+}

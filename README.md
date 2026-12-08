@@ -9,8 +9,11 @@ manifest.csv                      one row per file: path, publisher, dataset, ve
 sources/<publisher>/<dataset>/<version>/   raw files, never edited
 sources/<publisher>/<dataset>/README.md    provenance, quirks, boundary vintage, known gaps
 loaders/za_data/                  Python loaders returning tidy pandas frames
-scripts/                          fetchers for sources that allow automated download; build_manifest.py
+derived/<publisher>/<dataset>/     tidy CSV + Frictionless datapackage.json, rebuilt by a script from sources/
+scripts/                          fetchers for sources that allow automated download; converters; build_manifest.py
 ```
+Raw files stay untouched in `sources/`; anything cleaned lives in `derived/` with a `datapackage.json`
+(https://specs.frictionlessdata.io/data-package/) giving each column's type and meaning.
 
 ## What's here
 | Publisher | Dataset | Level | Years | How it gets here |
@@ -18,7 +21,7 @@ scripts/                          fetchers for sources that allow automated down
 | National Treasury | Municipal Money: audit opinions, municipalities, delivery-capacity cubes | municipality | FY2009–2027 | `scripts/fetch_treasury_delivery.py` (API) |
 | IEC | Local government election results | voting district | 2011, 2016, 2021, 2026 | `scripts/fetch_iec.sh` (~800 MB, git-ignored) |
 | DWS | Green Drop 2025, Annexure A (via PMG) | water services authority | 2025 | `scripts/extract_green_drop.py` |
-| Stats SA | P9115 Non-financial census of municipalities | municipality | 2011– | manual download (site blocks automated access) |
+| Stats SA | P9115 Non-financial census of municipalities | municipality (2022–23), province (2006–23) | 2006–2023 | manual download; tidy CSV via `scripts/statssa_p9115.py` |
 | Stats SA | Household services: Census 2011, CS 2016, Census 2022 | local municipality (2016 boundaries) | 2011, 2016, 2022 | manual SuperWEB export |
 
 ## Use from a project
@@ -27,9 +30,10 @@ git clone https://github.com/feeblefruits/za-data ../za-data        # or add as 
 pip install -e ../za-data/loaders                                    # pandas, pyarrow
 ```
 ```python
-from za_data import treasury, iec, paths
+from za_data import treasury, iec, statssa, paths
 ops = treasury.audit_opinions()          # muni_code, fy, opinion, score
 deliv = treasury.delivery("uifwexp")     # tidy delivery-capacity series
+svc = statssa.p9115_services()           # consumer units served, per council per year
 ```
 Pin the commit you used in your project's README so results stay reproducible.
 
